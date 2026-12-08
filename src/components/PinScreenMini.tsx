@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 // Compact 3x5 dot-matrix glyphs so words fit cleanly in a minimal corner pin-board
 const GLYPHS: Record<string, number[]> = {
@@ -31,6 +31,7 @@ const WORDS = ['AI BRAINS', 'AGENTS', 'GEO SEO', '3D FILM', 'AUTOMATE'];
 
 const GRID_COLS = 36;
 const GRID_ROWS = 7;
+const CYCLE_SEC = 3.2;
 
 function buildReliefGrid(word: string): boolean[][] {
   const grid = Array.from({ length: GRID_ROWS }, () =>
@@ -57,24 +58,168 @@ function buildReliefGrid(word: string): boolean[][] {
   return grid;
 }
 
+const PIN_STYLES = [
+  // 0: recessed dark pin
+  {
+    transform: 'translate3d(0, 0, 0) scale(0.85)',
+    background: 'radial-gradient(circle at 35% 30%, #262A32 0%, #121418 100%)',
+    boxShadow: 'inset 0 1px 1px rgba(0, 0, 0, 0.8)',
+  },
+  // 1: soft rising glyph-mound spark
+  {
+    transform: 'translate3d(0, -0.7px, 0) scale(1.0)',
+    background: 'radial-gradient(circle at 35% 30%, #9CA6B5 0%, #4E5561 75%, #2D323A 100%)',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.8), 0 0 4px rgba(187, 204, 215, 0.25)',
+  },
+  // 2: mid shimmer / sweep pin
+  {
+    transform: 'translate3d(0, -1.1px, 0) scale(1.14)',
+    background: 'radial-gradient(circle at 35% 30%, #E6EFF6 0%, #9FB0BE 65%, #555C68 100%)',
+    boxShadow: '0 1px 4px rgba(0, 0, 0, 0.85), 0 0 5px rgba(187, 204, 215, 0.35)',
+  },
+  // 3: crisp fully-raised hero silver pin
+  {
+    transform: 'translate3d(0, -1.5px, 0) scale(1.25)',
+    background: 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #BBCCD7 55%, #646973 100%)',
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.9), 0 0 6px rgba(187, 204, 215, 0.45)',
+  },
+] as const;
+
 /**
- * Minimal corner 3D metal pin-relief board that cycles through Vishal's disciplines.
+ * Minimal corner 3D metal pin-relief board that keeps the crisp VK // CRAFT frame
+ * while streaming Vishal's disciplines through an organic glyph-mound & spark animation.
  */
 export const PinScreenMini: React.FC<{ className?: string }> = ({
   className = '',
 }) => {
   const [wordIdx, setWordIdx] = useState(0);
-  const [hoverPin, setHoverPin] = useState<[number, number] | null>(null);
+  const hoverRef = useRef<[number, number] | null>(null);
+  const pinRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const lastLevelRef = useRef<Uint8Array>(new Uint8Array(GRID_ROWS * GRID_COLS));
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setWordIdx((prev) => (prev + 1) % WORDS.length);
-    }, 2600);
-    return () => window.clearInterval(timer);
+    const grids = WORDS.map((w) => buildReliefGrid(w));
+    const start = performance.now();
+    let currentIdx = 0;
+    let raf = 0;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const hashNoise = (c: number, r: number, t: number) => {
+      const s = Math.sin(c * 12.9898 + r * 78.233 + t * 43.123) * 43758.5453;
+      return s - Math.floor(s);
+    };
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      const elapsed = Math.max(0, (now - start) / 1000);
+      const nextIdx = Math.floor(elapsed / CYCLE_SEC) % WORDS.length;
+      if (nextIdx !== currentIdx) {
+        currentIdx = nextIdx;
+        setWordIdx(nextIdx);
+      }
+
+      const localT = elapsed % CYCLE_SEC;
+      const relief = grids[currentIdx];
+      const hover = hoverRef.current;
+
+      // Phases matching GlyphMoundVoiceInput cadence inside each 3.2s cycle:
+      // 0.0 -> 0.9s: glyph mound surges & launches rising sparks sweeping left->right
+      // 0.9 -> 2.4s: crisp word resolved with subtle breathing mound along base
+      // 2.4 -> 3.2s: letters sparkle-dissolve upward back into the mound
+      const moundCentreCol =
+        18 +
+        Math.sin(elapsed * 2.1) * 7.5 +
+        Math.cos(elapsed * 3.4) * 3.0;
+      const moundEnv =
+        localT < 0.95
+          ? 0.45 + 0.55 * Math.sin((localT / 0.95) * Math.PI)
+          : localT < 2.4
+            ? 0.25 + 0.12 * Math.sin(elapsed * 4)
+            : 0.35 + 0.65 * Math.sin(((localT - 2.4) / 0.8) * Math.PI);
+
+      const frameBucket = Math.floor(elapsed * 14);
+
+      for (let r = 0; r < GRID_ROWS; r++) {
+        for (let c = 0; c < GRID_COLS; c++) {
+          const idx = r * GRID_COLS + c;
+          const isWordPin = relief[r][c];
+          const nearCursor =
+            hover !== null && Math.hypot(hover[0] - r, hover[1] - c) < 2.2;
+
+          let level = 0;
+
+          if (nearCursor) {
+            level = 3;
+          } else if (reduced) {
+            level = isWordPin ? 3 : 0;
+          } else {
+            // 1. Word resolve & dissolve wave
+            if (isWordPin) {
+              if (localT < 1.05) {
+                // Sweep left-to-right + staggered spark-in
+                const colTarget = (c / (GRID_COLS - 1)) * 0.72;
+                const dt = localT - colTarget;
+                if (dt > 0.24) level = 3;
+                else if (dt > 0.08) level = 2;
+                else if (dt > -0.08 && hashNoise(c, r, frameBucket) > 0.45) level = 1;
+              } else if (localT < 2.45) {
+                level = 3;
+              } else {
+                // Dissolve upward stagger
+                const clearT = (localT - 2.45) - (c / (GRID_COLS - 1)) * 0.35 - ((GRID_ROWS - r) * 0.04);
+                if (clearT < 0.08) level = 3;
+                else if (clearT < 0.22) level = 2;
+                else if (clearT < 0.36 && hashNoise(c, r, frameBucket) > 0.4) level = 1;
+              }
+            }
+
+            // 2. Organic Glyph Mound wave along bottom edge + transient flying sparks
+            if (level === 0) {
+              const distFromCentre = Math.abs(c - moundCentreCol);
+              const harmonic =
+                0.6 +
+                0.4 * Math.sin(c * 0.42 - elapsed * 5.2) +
+                0.25 * Math.cos(c * 0.85 + elapsed * 3.8);
+              const moundHeight =
+                moundEnv * 3.4 * Math.exp(-((distFromCentre / 9.5) ** 2)) * harmonic;
+              const heightFromBottom = GRID_ROWS - 1 - r;
+
+              if (heightFromBottom < moundHeight - 0.8) {
+                level = 2;
+              } else if (heightFromBottom < moundHeight) {
+                if (hashNoise(c, r, frameBucket) > 0.25) level = 1;
+              } else if (localT < 0.95 || localT >= 2.45) {
+                // Rising spark particles flying between mound and target letters
+                const sparkProb = localT < 0.95 ? 0.075 : 0.055;
+                if (
+                  distFromCentre < 13 &&
+                  hashNoise(c, r, frameBucket + r) < sparkProb
+                ) {
+                  level = 1;
+                }
+              }
+            }
+          }
+
+          if (lastLevelRef.current[idx] !== level) {
+            lastLevelRef.current[idx] = level;
+            const el = pinRefs.current[idx];
+            if (el) {
+              const st = PIN_STYLES[level];
+              el.style.transform = st.transform;
+              el.style.background = st.background;
+              el.style.boxShadow = st.boxShadow;
+            }
+          }
+        }
+      }
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   const currentWord = WORDS[wordIdx];
-  const relief = buildReliefGrid(currentWord);
 
   return (
     <div
@@ -91,31 +236,24 @@ export const PinScreenMini: React.FC<{ className?: string }> = ({
         style={{
           gridTemplateColumns: `repeat(${GRID_COLS}, minmax(0, 1fr))`,
         }}
-        onMouseLeave={() => setHoverPin(null)}
+        onMouseLeave={() => {
+          hoverRef.current = null;
+        }}
       >
-        {relief.map((row, r) =>
-          row.map((raised, c) => {
-            const nearCursor =
-              hoverPin !== null &&
-              Math.hypot(hoverPin[0] - r, hoverPin[1] - c) < 2.2;
-            const active = raised || nearCursor;
-
+        {Array.from({ length: GRID_ROWS }, (_, r) =>
+          Array.from({ length: GRID_COLS }, (__, c) => {
+            const idx = r * GRID_COLS + c;
             return (
               <span
                 key={`${r}-${c}`}
-                onMouseEnter={() => setHoverPin([r, c])}
-                className="block h-[3px] w-[3px] rounded-full transition-all duration-300"
-                style={{
-                  transform: active
-                    ? 'translate3d(0, -1.5px, 0) scale(1.25)'
-                    : 'translate3d(0, 0, 0) scale(0.85)',
-                  background: active
-                    ? 'radial-gradient(circle at 35% 30%, #FFFFFF 0%, #BBCCD7 55%, #646973 100%)'
-                    : 'radial-gradient(circle at 35% 30%, #262A32 0%, #121418 100%)',
-                  boxShadow: active
-                    ? '0 2px 4px rgba(0, 0, 0, 0.9), 0 0 6px rgba(187, 204, 215, 0.45)'
-                    : 'inset 0 1px 1px rgba(0, 0, 0, 0.8)',
+                ref={(el) => {
+                  pinRefs.current[idx] = el;
                 }}
+                onMouseEnter={() => {
+                  hoverRef.current = [r, c];
+                }}
+                className="block h-[3px] w-[3px] rounded-full transition-[transform] duration-150"
+                style={PIN_STYLES[0]}
               />
             );
           })

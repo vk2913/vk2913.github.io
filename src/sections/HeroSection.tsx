@@ -3,7 +3,7 @@ import { ContactButton } from '../components/ContactButton';
 import { FadeIn } from '../components/FadeIn';
 import { Magnet } from '../components/Magnet';
 import NeonGlyphs from '../components/NeonGlyphs';
-import GlyphMoundVoiceInput from '../components/ui/glyph-mound-voice-input';
+import { PinScreenMini } from '../components/PinScreenMini';
 import { ShaderAnimation } from '../components/ui/shader-animation';
 import { VaporType } from '../components/VaporType';
 
@@ -118,17 +118,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       {/* Bottom Bar */}
       <div className="relative z-20 flex w-full items-end justify-between px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 pointer-events-none">
         <FadeIn delay={0.35} y={20}>
-          <div className="pointer-events-auto flex flex-col items-start gap-2.5">
-            <div className="hidden sm:block w-[224px] md:w-[264px] lg:w-[276px]">
-              <GlyphMoundVoiceInput
-                compact
-                headerLabel="VK // CRAFT"
-                phrase="AI Brains · Multi-Agent · GEO · Video"
-                placeholder="Tap to stream stack"
-                listeningLabel="Streaming…"
-                height="auto"
-              />
-            </div>
+          <div className="pointer-events-auto flex flex-col items-start gap-3">
+            <PinScreenMini className="hidden sm:inline-flex" />
             <p
               className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[240px] md:max-w-[290px]"
               style={{ fontSize: 'clamp(0.75rem, 1.3vw, 1.35rem)' }}
