@@ -4,6 +4,8 @@ import { FadeIn } from '../components/FadeIn';
 import { Magnet } from '../components/Magnet';
 import NeonGlyphs from '../components/NeonGlyphs';
 import { PinScreenMini } from '../components/PinScreenMini';
+import { ShaderAnimation } from '../components/ui/shader-animation';
+import { VaporType } from '../components/VaporType';
 
 interface HeroSectionProps {
   onContactClick: () => void;
@@ -15,7 +17,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       className="relative h-screen w-full flex flex-col justify-between bg-[#0C0C0C]"
       style={{ overflowX: 'clip' }}
     >
-      {/* Subtle 3D WebGL2 NeonGlyphs atmospheric depth plane behind portrait */}
+      {/* Subtle Three.js Shader rings accent masked softly around center */}
+      <div
+        className="pointer-events-none absolute inset-0 z-0 mix-blend-screen"
+        style={{
+          maskImage:
+            'radial-gradient(circle at 50% 52%, rgba(0,0,0,0.85) 0%, transparent 62%)',
+          WebkitMaskImage:
+            'radial-gradient(circle at 50% 52%, rgba(0,0,0,0.85) 0%, transparent 62%)',
+        }}
+      >
+        <ShaderAnimation opacity={0.18} />
+      </div>
+
+      {/* 3D WebGL2 NeonGlyphs atmospheric depth plane behind portrait */}
       <div className="absolute inset-0 z-0">
         <NeonGlyphs
           colors={['#646973', '#BBCCD7', '#a6f3fa', '#d351b6', '#5aaef0']}
@@ -73,15 +88,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
 
         <div className="overflow-hidden px-4 md:px-8">
           <FadeIn delay={0.15} y={40}>
-            <h1 className="hero-heading font-black uppercase tracking-tight leading-none whitespace-nowrap w-full text-center text-[11.5vw] sm:text-[12.5vw] md:text-[13.5vw] lg:text-[14.2vw] mt-6 sm:mt-4 md:-mt-4 select-none">
-              Hi, i&apos;m vishal
+            <h1 className="font-black uppercase tracking-tight leading-none whitespace-nowrap w-full text-center text-[11.2vw] sm:text-[12.2vw] md:text-[13.2vw] lg:text-[13.8vw] mt-6 sm:mt-4 md:-mt-4 select-none">
+              <span className="hero-heading">Hi, i&apos;m </span>
+              <VaporType text="vishal" className="pointer-events-auto" delay={0.3} />
             </h1>
           </FadeIn>
         </div>
       </div>
 
-      {/* Centered 3D Stylized Portrait of Vishal */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-10 top-[53%] -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-6 md:bottom-8 pointer-events-auto">
+      {/* Centered Upgraded 3D Bust Portrait of Vishal */}
+      <div className="absolute left-1/2 -translate-x-1/2 z-10 top-[56%] -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 pointer-events-auto">
         <FadeIn delay={0.4} y={30}>
           <Magnet
             padding={150}
@@ -92,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             <img
               src="./media/vishal-3d-portrait.png"
               alt="Vishal 3D stylized portrait"
-              className="w-[240px] sm:w-[310px] md:w-[370px] lg:w-[420px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
+              className="w-[260px] sm:w-[340px] md:w-[410px] lg:w-[465px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
               draggable={false}
             />
           </Magnet>

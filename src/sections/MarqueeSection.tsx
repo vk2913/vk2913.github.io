@@ -4,6 +4,20 @@ import type { ReelClip } from '../components/VideoModal';
 
 export const REEL_CLIPS: ReelClip[] = [
   {
+    id: 'froya-glow-ugc',
+    title: 'Froya Glow UGC Ad',
+    subtitle: 'Nordic Skincare UGC · 22s',
+    src: './media/videos/froya-glow-ugc.mp4',
+    poster: './media/posters/froya-glow-ugc.jpg',
+  },
+  {
+    id: 'bodega-product-ad',
+    title: 'Bodega Boyz 3D Spot',
+    subtitle: '3D Packaging Motion · 24s',
+    src: './media/videos/bodega-product-ad.mp4',
+    poster: './media/posters/bodega-product-ad.jpg',
+  },
+  {
     id: 'fikn-six-worlds',
     title: 'FIKN SixWorlds',
     subtitle: '3D Fragrance Campaign · 19s',
@@ -85,6 +99,13 @@ interface MarqueeTile {
 
 const ROW_1_ITEMS: MarqueeTile[] = [
   {
+    clipId: 'froya-glow-ugc',
+    label: 'Froya Glow UGC Ad',
+    src: './media/videos/froya-glow-ugc.mp4',
+    poster: './media/posters/froya-glow-ugc.jpg',
+    isVideo: true,
+  },
+  {
     clipId: 'fikn-six-worlds',
     label: 'FIKN SixWorlds',
     src: './media/videos/fikn-six-worlds.mp4',
@@ -122,6 +143,13 @@ const ROW_1_ITEMS: MarqueeTile[] = [
 ];
 
 const ROW_2_ITEMS: MarqueeTile[] = [
+  {
+    clipId: 'bodega-product-ad',
+    label: 'Bodega Boyz 3D Spot',
+    src: './media/videos/bodega-product-ad.mp4',
+    poster: './media/posters/bodega-product-ad.jpg',
+    isVideo: true,
+  },
   {
     clipId: 'vitapop-ending',
     label: 'VitaPop Dual SKU',
@@ -207,7 +235,7 @@ export const MarqueeSection: React.FC<MarqueeSectionProps> = ({
                 key={`${rowKey}-${copyIdx}-${idx}`}
                 type="button"
                 onClick={() => onSelectClip(item.clipId)}
-                className="group relative w-[420px] h-[270px] shrink-0 overflow-hidden rounded-2xl border border-[#D7E2EA]/10 bg-[#141414] text-left cursor-pointer"
+                className="group relative w-[420px] h-[270px] shrink-0 overflow-hidden rounded-2xl border border-[#D7E2EA]/20 bg-[#141414] text-left cursor-pointer"
               >
                 {shouldRenderVideo ? (
                   <video

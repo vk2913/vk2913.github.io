@@ -3,6 +3,7 @@ import { AnimatedText } from '../components/AnimatedText';
 import { ContactButton } from '../components/ContactButton';
 import { FadeIn } from '../components/FadeIn';
 import { GlassAmbientMatrix } from '../components/GlassAmbientMatrix';
+import { GlowingRidges } from '../components/GlowingRidges';
 
 interface AboutSectionProps {
   onContactClick: () => void;
@@ -19,8 +20,13 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
       id="about"
       className="relative min-h-screen w-full flex flex-col items-center justify-center bg-[#0C0C0C] px-5 sm:px-8 md:px-10 py-20 overflow-hidden"
     >
+      {/* Rolling iridescent folded-silk ridges ripple layer */}
+      <div className="pointer-events-none absolute inset-0 z-0">
+        <GlowingRidges opacity={0.45} />
+      </div>
+
       {/* Subtle architectural frosted-glass facet field */}
-      <GlassAmbientMatrix className="absolute inset-0 z-0 opacity-80" />
+      <GlassAmbientMatrix className="absolute inset-0 z-0 opacity-65" />
 
       {/* Top-left: Moon icon */}
       <div className="pointer-events-none absolute z-10 top-[4%] left-[1%] sm:left-[2%] md:left-[4%]">
