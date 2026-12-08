@@ -6,7 +6,7 @@ export const REEL_CLIPS: ReelClip[] = [
   {
     id: 'froya-glow-ugc',
     title: 'Froya Glow UGC Ad',
-    subtitle: 'Nordic Skincare UGC · 22s',
+    subtitle: 'Nordic Skincare UGC · 25s',
     src: './media/videos/froya-glow-ugc.mp4',
     poster: './media/posters/froya-glow-ugc.jpg',
   },
