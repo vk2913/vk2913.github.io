@@ -3,7 +3,7 @@ import { ContactButton } from '../components/ContactButton';
 import { FadeIn } from '../components/FadeIn';
 import { Magnet } from '../components/Magnet';
 import NeonGlyphs from '../components/NeonGlyphs';
-import { PinScreenMini } from '../components/PinScreenMini';
+import GlyphMoundVoiceInput from '../components/ui/glyph-mound-voice-input';
 import { ShaderAnimation } from '../components/ui/shader-animation';
 import { VaporType } from '../components/VaporType';
 
@@ -96,8 +96,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
         </div>
       </div>
 
-      {/* Centered Upgraded 3D Bust Portrait of Vishal */}
-      <div className="absolute left-1/2 -translate-x-1/2 z-10 top-[56%] -translate-y-1/2 sm:top-auto sm:translate-y-0 sm:bottom-0 pointer-events-auto">
+      {/* Centered 3D Portrait of Vishal */}
+      <div className="absolute left-1/2 -translate-x-1/2 z-10 top-[54%] -translate-y-1/2 sm:top-[48%] md:top-auto md:translate-y-0 md:bottom-8 pointer-events-auto">
         <FadeIn delay={0.4} y={30}>
           <Magnet
             padding={150}
@@ -108,7 +108,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
             <img
               src="./media/vishal-3d-portrait.png"
               alt="Vishal 3D stylized portrait"
-              className="w-[260px] sm:w-[340px] md:w-[410px] lg:w-[465px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
+              className="w-[240px] sm:w-[280px] md:w-[350px] lg:w-[410px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)]"
               draggable={false}
             />
           </Magnet>
@@ -118,10 +118,19 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onContactClick }) => {
       {/* Bottom Bar */}
       <div className="relative z-20 flex w-full items-end justify-between px-6 md:px-10 pb-7 sm:pb-8 md:pb-10 pointer-events-none">
         <FadeIn delay={0.35} y={20}>
-          <div className="pointer-events-auto flex flex-col items-start gap-3">
-            <PinScreenMini className="hidden sm:inline-flex" />
+          <div className="pointer-events-auto flex flex-col items-start gap-2.5">
+            <div className="hidden sm:block w-[224px] md:w-[264px] lg:w-[276px]">
+              <GlyphMoundVoiceInput
+                compact
+                headerLabel="VK // CRAFT"
+                phrase="AI Brains · Multi-Agent · GEO · Video"
+                placeholder="Tap to stream stack"
+                listeningLabel="Streaming…"
+                height="auto"
+              />
+            </div>
             <p
-              className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[250px] md:max-w-[300px]"
+              className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug max-w-[180px] sm:max-w-[240px] md:max-w-[290px]"
               style={{ fontSize: 'clamp(0.75rem, 1.3vw, 1.35rem)' }}
             >
               creative video director &amp; ai systems architect — @vkworks.io

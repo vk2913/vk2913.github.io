@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { FadeIn } from '../components/FadeIn';
 import MicroSlats from '../components/MicroSlats';
 
@@ -52,34 +51,53 @@ export const ServicesSection: React.FC = () => {
   return (
     <section
       id="services"
-      className="relative w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] p-[4px] sm:p-[6px] pb-0 bg-[#0C0C0C] overflow-hidden"
+      className="relative w-full rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] pt-[18px] sm:pt-[24px] px-[10px] sm:px-[14px] pb-0 bg-[#0C0C0C] overflow-hidden"
     >
-      {/* Thin interactive MicroSlats layer forming the crisp outer border frame */}
+      {/* Interactive MicroSlats wave layer forming the visible kinetic outer border frame */}
       <div className="pointer-events-auto absolute inset-0 z-0">
         <MicroSlats
-          preset="signal"
-          color="#7621B0"
-          glintColor="#0C0C0C"
-          backgroundColor="#FFFFFF"
-          slatWidth={8}
-          slatHeight={18}
+          preset="swell"
+          color="#A855F7"
+          glintColor="#FFFFFF"
+          backgroundColor="#0C0C0C"
+          slatWidth={5}
+          slatHeight={12}
           gap={2}
           roundness={0.85}
           interactive
-          cursorStrength={1.1}
-          cursorSize={42}
+          cursorStrength={1.6}
+          cursorSize={65}
+          swirl={0.6}
+          lean={0.35}
           trail={1.4}
           intro
         />
       </div>
 
-      {/* Main White Editorial Card Body inside thin MicroSlats border */}
-      <div className="relative z-10 w-full bg-[#FFFFFF] rounded-t-[36px] sm:rounded-t-[45px] md:rounded-t-[54px] px-5 sm:px-8 md:px-10 pt-14 sm:pt-20 md:pt-24 pb-24 sm:pb-28 md:pb-36">
+      {/* Main White Editorial Card Body inside MicroSlats border */}
+      <div className="relative z-10 w-full bg-[#FFFFFF] rounded-t-[32px] sm:rounded-t-[40px] md:rounded-t-[48px] px-5 sm:px-8 md:px-10 pt-14 sm:pt-20 md:pt-24 pb-24 sm:pb-28 md:pb-36">
         <FadeIn delay={0} y={40}>
           <div className="flex flex-col items-center mb-12 sm:mb-16 md:mb-20">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#0C0C0C]/15 bg-[#0C0C0C]/[0.03] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#0C0C0C]/70 mb-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0C0C0C]/15 bg-[#0C0C0C]/[0.03] px-4 py-1.5 text-[11px] font-medium uppercase tracking-[0.22em] text-[#0C0C0C]/70 mb-4">
               Capabilities &amp; Systems
             </span>
+            <div className="relative w-48 sm:w-64 h-[24px] rounded-full overflow-hidden border border-[#0C0C0C]/15 mb-5">
+              <MicroSlats
+                preset="signal"
+                color="#7621B0"
+                glintColor="#0C0C0C"
+                backgroundColor="#FFFFFF"
+                slatWidth={5}
+                slatHeight={14}
+                gap={2}
+                roundness={0.85}
+                interactive
+                cursorStrength={1.2}
+                cursorSize={48}
+                trail={1.2}
+                intro
+              />
+            </div>
             <h2
               className="text-[#0C0C0C] font-black uppercase text-center leading-none tracking-tight"
               style={{ fontSize: 'clamp(3rem, 11vw, 148px)' }}
@@ -120,10 +138,6 @@ export const ServicesSection: React.FC = () => {
                       {service.description}
                     </p>
                   </div>
-                </div>
-
-                <div className="hidden md:flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#0C0C0C]/15 text-[#0C0C0C]/50 group-hover:border-[#0C0C0C] group-hover:bg-[#0C0C0C] group-hover:text-white transition-colors duration-300">
-                  <ArrowUpRight className="h-5 w-5" />
                 </div>
               </div>
             </FadeIn>

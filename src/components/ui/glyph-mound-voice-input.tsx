@@ -17,6 +17,8 @@ export interface GlyphMoundVoiceInputProps {
   listeningLabel?: string;
   autoPlay?: boolean;
   height?: string | number;
+  compact?: boolean;
+  headerLabel?: string;
   className?: string;
   onTranscript?: (text: string) => void;
 }
@@ -165,6 +167,8 @@ export default function GlyphMoundVoiceInput({
   listeningLabel = 'Listening…',
   autoPlay = true,
   height = '100%',
+  compact = false,
+  headerLabel,
   className = '',
   onTranscript,
 }: GlyphMoundVoiceInputProps) {
@@ -202,8 +206,8 @@ export default function GlyphMoundVoiceInput({
     reduced: false,
   });
 
-  const propsRef = useRef({ autoPlay, onTranscript, words, variant });
-  propsRef.current = { autoPlay, onTranscript, words, variant };
+  const propsRef = useRef({ autoPlay, onTranscript, words, variant, compact });
+  propsRef.current = { autoPlay, onTranscript, words, variant, compact };
 
   const begin = useCallback((preClear: boolean, tap: number) => {
     const e = eng.current;
@@ -426,26 +430,29 @@ export default function GlyphMoundVoiceInput({
 
       const col = e.color;
       const still = reduced;
-      const base = h - 6;
+      const isCompact = propsRef.current.compact;
+      const moundAmp = isCompact ? 22 : 62;
+      const base = h - (isCompact ? 4 : 6);
 
       if (env > 0.005) {
         if (v === 'glyph') {
-          const cw = 5.0;
-          const rh = 7.6;
+          const cw = isCompact ? 4.4 : 5.0;
+          const rh = isCompact ? 5.6 : 7.6;
           const cols = Math.floor((w - 8) / cw);
           const x0 = (w - cols * cw) / 2;
-          const rows = 12;
+          const rows = isCompact ? 5 : 12;
           if (e.chars.length !== cols * rows) {
             e.chars = new Array(cols * rows).fill('');
           }
           ctx.font =
-            '500 7.8px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+            (isCompact ? '500 6.8px ' : '500 7.8px ') +
+            'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           const c = still ? w * 0.52 : moundCentre(t);
           for (let ci = 0; ci < cols; ci++) {
             const x = x0 + (ci + 0.5) * cw;
-            const hp = env * 62 * shape(x, t, still);
+            const hp = env * moundAmp * shape(x, t, still);
             const floor = env * Math.exp(-(((x - c) / (w * 0.33)) ** 8));
             for (let r = 0; r < rows; r++) {
               const yc = r * rh + rh / 2;
@@ -478,14 +485,14 @@ export default function GlyphMoundVoiceInput({
             }
           }
         } else {
-          const pitch = 4.8;
+          const pitch = isCompact ? 4.2 : 4.8;
           const cols = Math.floor((w - 8) / pitch);
           const x0 = (w - cols * pitch) / 2;
-          const rows = 18;
+          const rows = isCompact ? 9 : 18;
           const c = still ? w * 0.52 : moundCentre(t);
           for (let ci = 0; ci < cols; ci++) {
             const x = x0 + (ci + 0.5) * pitch;
-            const hp = env * 62 * shape(x, t, still);
+            const hp = env * moundAmp * shape(x, t, still);
             const floor = env * Math.exp(-(((x - c) / (w * 0.33)) ** 8));
             for (let r = 0; r < rows; r++) {
               const yc = r * pitch + pitch / 2;
@@ -538,7 +545,7 @@ export default function GlyphMoundVoiceInput({
           const c = moundCentre(t);
           for (let k = 0; k < n; k++) {
             const sx = c + (Math.random() - 0.5) * w * 0.13;
-            const sy = base - env * 62 * shape(sx, t, false) + 4;
+            const sy = base - env * moundAmp * shape(sx, t, false) + 4;
             const x1 = tx + Math.random() * r.width;
             const y1 = ty + (Math.random() - 0.5) * r.height * 0.7;
             e.particles.push({
@@ -653,7 +660,7 @@ export default function GlyphMoundVoiceInput({
         {
           width: '100%',
           height,
-          minHeight: 168,
+          minHeight: compact ? 0 : 168,
           '--color-background': '#0b0b0b',
           '--color-foreground': '#f4f4f4',
           '--color-muted-foreground': '#8a8a8a',
@@ -665,25 +672,38 @@ export default function GlyphMoundVoiceInput({
         ref={cardRef}
         className="relative w-full overflow-hidden"
         style={{
-          maxWidth: 480,
-          height: 156,
+          maxWidth: compact ? 276 : 480,
+          height: compact ? 104 : 156,
           color: 'var(--color-foreground)',
-          borderRadius: 22,
+          borderRadius: compact ? 16 : 22,
           background:
             'color-mix(in oklab, var(--color-foreground) 7%, var(--color-background))',
           boxShadow:
             'inset 0 1px 0 color-mix(in oklab, var(--color-foreground) 6%, transparent), 0 0 0 1px color-mix(in oklab, var(--color-foreground) 8%, transparent), 0 24px 48px -16px rgba(0,0,0,0.55)',
         }}
       >
+        {headerLabel ? (
+          <div
+            className="pointer-events-none absolute font-mono uppercase tracking-[0.22em]"
+            style={{
+              left: compact ? 14 : 18,
+              top: compact ? 9 : 13,
+              fontSize: compact ? 9 : 10,
+              color: '#8a8a8a',
+            }}
+          >
+            {headerLabel}
+          </div>
+        ) : null}
         <div
           className="absolute select-none"
           style={{
-            left: 18,
-            top: 15,
-            right: 92,
-            fontSize: 13.5,
-            lineHeight: '19px',
-            maxHeight: 84,
+            left: compact ? 14 : 18,
+            top: headerLabel ? (compact ? 25 : 32) : compact ? 11 : 15,
+            right: compact ? 54 : 92,
+            fontSize: compact ? 11.5 : 13.5,
+            lineHeight: compact ? '15px' : '19px',
+            maxHeight: compact ? 48 : 84,
             overflow: 'hidden',
           }}
           aria-live="polite"
@@ -739,10 +759,10 @@ export default function GlyphMoundVoiceInput({
             live ? 'opacity-100' : 'opacity-0'
           }`}
           style={{
-            right: 19,
-            top: 15,
-            height: 19.5,
-            fontSize: 11,
+            right: compact ? 13 : 19,
+            top: compact ? 9 : 15,
+            height: compact ? 15 : 19.5,
+            fontSize: compact ? 10 : 11,
             fontVariantNumeric: 'tabular-nums',
             color: '#8a8a8a',
           }}
@@ -764,10 +784,10 @@ export default function GlyphMoundVoiceInput({
           aria-label={label}
           className="absolute grid place-items-center rounded-full outline-none transition-[background-color] duration-200 focus-visible:ring-2 focus-visible:ring-white/40 active:scale-95 motion-reduce:transition-none"
           style={{
-            right: 14,
-            bottom: 21,
-            width: 41,
-            height: 41,
+            right: compact ? 12 : 14,
+            bottom: compact ? 12 : 21,
+            width: compact ? 32 : 41,
+            height: compact ? 32 : 41,
             background:
               'color-mix(in oklab, var(--color-foreground) 14%, var(--color-background))',
             color: 'var(--color-foreground)',

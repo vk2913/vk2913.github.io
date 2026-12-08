@@ -79,7 +79,7 @@ export const PROJECT_DETAILS: Record<string, ProjectCaseDetail> = {
 
 interface ProjectsSectionProps {
   onWatchReel: (clipId: string) => void;
-  onOpenProjectDetail: (project: ProjectCaseDetail) => void;
+  onOpenProjectDetail?: (project: ProjectCaseDetail) => void;
 }
 
 interface CardShellProps {
@@ -89,7 +89,7 @@ interface CardShellProps {
   number: string;
   category: string;
   title: string;
-  onAction: () => void;
+  onAction?: () => void;
   leftTop: React.ReactNode;
   leftBottom: React.ReactNode;
   rightTall: React.ReactNode;
@@ -142,9 +142,11 @@ const StickyCardShell: React.FC<CardShellProps> = ({
             </div>
           </div>
 
-          <div className="self-start sm:self-center">
-            <LiveProjectButton onClick={onAction} />
-          </div>
+          {onAction ? (
+            <div className="self-start sm:self-center">
+              <LiveProjectButton onClick={onAction} />
+            </div>
+          ) : null}
         </div>
 
         {/* Bottom Row: Two-column 40% / 60% grid with architectural frame borders */}
@@ -175,7 +177,6 @@ const StickyCardShell: React.FC<CardShellProps> = ({
 
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   onWatchReel,
-  onOpenProjectDetail,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -191,19 +192,21 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       id="projects"
       className="relative z-10 w-full bg-[#0C0C0C] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] -mt-10 sm:-mt-12 md:-mt-14 px-5 sm:px-8 md:px-10 pt-20 sm:pt-24 md:pt-32 pb-20 sm:pb-24 md:pb-32 overflow-x-clip"
     >
-      {/* Minimal ambient GhostFibers WebGL2 background */}
-      <div className="pointer-events-none absolute inset-0 z-0 opacity-35">
+      {/* Vivid sticky GhostFibers WebGL2 background so 3D ribbons stay full-viewport */}
+      <div className="pointer-events-none sticky top-0 h-screen w-full -mb-[100vh] z-0 opacity-65">
         <GhostFibers
           glowColor="#8b5cf6"
-          layers={2}
-          twist={1.1}
-          threads={48}
+          layers={3}
+          twist={1.2}
+          threads={72}
           fiberStyle="dots"
           depthOfField={0.85}
           hoverEffect="focus"
-          particles={0.35}
-          glow={0.55}
-          vignette={0.55}
+          particles={0.55}
+          sparkle={0.65}
+          glow={0.95}
+          brightness={1.15}
+          vignette={0.45}
           intro={true}
           mouseInteraction={true}
         />
@@ -295,7 +298,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             number="02"
             category="FinTech · Python & Rule-Based Screening"
             title="InvestFinder Engine"
-            onAction={() => onOpenProjectDetail(PROJECT_DETAILS.investfinder)}
             leftTop={
               <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#141923] to-[#0C0C0C] p-6">
                 <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#BBCCD7]">
@@ -373,7 +375,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             number="03"
             category="Multi-Agent · AI Brains · GEO · Automation"
             title="CutForge & AI Brains"
-            onAction={() => onOpenProjectDetail(PROJECT_DETAILS['ai-brains'])}
             leftTop={
               <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#1B1224] to-[#0C0C0C] p-6">
                 <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#BBCCD7]">
@@ -444,7 +445,6 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
             number="04"
             category="GEO · SEO · Artist Link · 3D Product Ads"
             title="Brand GEO & 3D Product"
-            onAction={() => onOpenProjectDetail(PROJECT_DETAILS['geo-seo'])}
             leftTop={
               <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#111B1D] to-[#0C0C0C] p-6">
                 <div className="flex items-center justify-between text-xs uppercase tracking-widest text-[#BBCCD7]">
